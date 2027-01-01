@@ -1,8 +1,13 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { generateEnglishLesson } from "@/lib/gemini";
-import { fetchLyricsFromLrcLib } from "@/lib/lyrics";
+import {
+  fetchLyricsFromLrcLib,
+  findClipForSnippet,
+  type TimedLyricLine,
+} from "@/lib/lyrics";
 import { resolveSpotifyTrack } from "@/lib/spotify";
+import { findYouTubeAudioVideoId } from "@/lib/youtube";
 import type { LessonApiResponse, TrackInfo } from "@/lib/types";
 
 const requestSchema = z.object({
@@ -30,8 +35,7 @@ export async function POST(req: Request) {
     if (!spotifyUrl && !manualTitle && !manualLyrics) {
       return NextResponse.json(
         {
-          error:
-            "Pega un enlace de Spotify o escribe el nombre de la canción / letra para generar la lección.",
+          error: "Pega un enlace de Spotify para generar la lección.",
         },
         { status: 400 }
       );
@@ -50,8 +54,9 @@ export async function POST(req: Request) {
       };
     }
 
-    // 2. Obtain lyrics (manual override or LRCLIB lookup)
+    // 2. Obtain lyrics (manual override or LRCLIB lookup with synced timestamps)
     let lyrics = manualLyrics;
+    let timedLines: TimedLyricLine[] = [];
     let lyricsSource: "lrclib" | "manual" = "manual";
 
     if (!lyrics) {
@@ -62,13 +67,14 @@ export async function POST(req: Request) {
             code: "LYRICS_NOT_FOUND",
             track,
             error:
-              "Encontramos la canción, pero no su letra automática. Pega la letra abajo para generar tu lección de inglés.",
+              "No encontramos la letra de esta canción. Prueba con otra canción de Spotify.",
           },
           { status: 422 }
         );
       }
 
       lyrics = lookup.lyrics;
+      timedLines = lookup.timedLines;
       lyricsSource = "lrclib";
       if (
         lookup.matchedArtist &&
@@ -82,19 +88,38 @@ export async function POST(req: Request) {
     if (lyrics.length < 30) {
       return NextResponse.json(
         {
-          error:
-            "La letra es demasiado corta para crear una lección útil. Pega al menos un verso o coro.",
+          error: "La letra es demasiado corta para crear una lección útil.",
         },
         { status: 400 }
       );
     }
 
-    // 3. Generate lesson with Gemini API
-    const lesson = await generateEnglishLesson({
-      track,
-      lyrics,
-      level,
-    });
+    // 3. Generate lesson and resolve YouTube studio audio in parallel (zero extra latency)
+    const [lesson, youtubeVideoId] = await Promise.all([
+      generateEnglishLesson({ track, lyrics, level }),
+      timedLines.length > 0
+        ? findYouTubeAudioVideoId(track.title, track.artist)
+        : Promise.resolve(null),
+    ]);
+
+    if (youtubeVideoId && timedLines.length > 0) {
+      track.youtubeVideoId = youtubeVideoId;
+
+      lesson.vocabulary = lesson.vocabulary.map((item) => ({
+        ...item,
+        clip: findClipForSnippet(timedLines, item.contextLine) ?? undefined,
+      }));
+
+      lesson.expressions = lesson.expressions.map((item) => ({
+        ...item,
+        clip: findClipForSnippet(timedLines, item.lyricSnippet) ?? undefined,
+      }));
+
+      lesson.grammarNotes = lesson.grammarNotes.map((note) => ({
+        ...note,
+        clip: findClipForSnippet(timedLines, note.lyricExample) ?? undefined,
+      }));
+    }
 
     const response: LessonApiResponse = {
       track,

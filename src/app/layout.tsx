@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Hola soy una app sin nombre :b",
+  title: "Minuet",
   description:
     "Pega una canción de Spotify y recibe una lección de inglés con vocabulario, phrasal verbs, gramática y un quiz interactivo.",
 };

@@ -76,9 +76,8 @@ export default function HomePage() {
       <div className="mx-auto max-w-5xl px-3.5 py-8 sm:px-6 sm:py-12 lg:px-8">
         {/* Minimal Header */}
         <header className="mb-7 text-center sm:mb-9">
-          <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
-            Hola soy una app sin nombre{" "}
-            <span className="text-emerald-400">:b</span>
+          <h1 className="text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
+            Minuet<span className="text-emerald-400">.</span>
           </h1>
         </header>
 

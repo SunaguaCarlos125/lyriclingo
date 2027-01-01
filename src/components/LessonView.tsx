@@ -7,15 +7,24 @@ import {
   HelpCircle,
   MessageSquareQuote,
   Music2,
+  Play,
   Sparkles,
   Volume2,
 } from "lucide-react";
-import type { ExpressionItem, LessonApiResponse } from "@/lib/types";
+import type { AudioClip, ExpressionItem, LessonApiResponse } from "@/lib/types";
 import { QuizPanel } from "./QuizPanel";
+import {
+  formatTime,
+  SongClipPlayer,
+  type ActiveClipState,
+} from "./SongClipPlayer";
 
 type TabId = "vocabulary" | "expressions" | "grammar" | "quiz";
 
-const CATEGORY_LABELS: Record<ExpressionItem["category"], { label: string; color: string }> = {
+const CATEGORY_LABELS: Record<
+  ExpressionItem["category"],
+  { label: string; color: string }
+> = {
   phrasal_verb: {
     label: "Phrasal Verb",
     color: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
@@ -49,9 +58,20 @@ interface LessonViewProps {
 
 export function LessonView({ data }: LessonViewProps) {
   const [activeTab, setActiveTab] = useState<TabId>("vocabulary");
+  const [activeClip, setActiveClip] = useState<ActiveClipState | null>(null);
   const { track, lesson, level } = data;
 
-  const tabs: { id: TabId; label: string; count: number; icon: React.ReactNode }[] = [
+  const playClip = (snippet: string, clip?: AudioClip) => {
+    if (!track.youtubeVideoId || !clip) return;
+    setActiveClip({ snippet, clip });
+  };
+
+  const tabs: {
+    id: TabId;
+    label: string;
+    count: number;
+    icon: React.ReactNode;
+  }[] = [
     {
       id: "vocabulary",
       label: "Vocabulario",
@@ -79,7 +99,7 @@ export function LessonView({ data }: LessonViewProps) {
   ];
 
   return (
-    <section className="space-y-6">
+    <section className={`space-y-6 ${activeClip ? "pb-52 sm:pb-12" : ""}`}>
       {/* Track & Summary Header */}
       <div className="overflow-hidden rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-900/95 to-emerald-950/30 p-4 shadow-xl sm:rounded-3xl sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-5">
@@ -189,12 +209,12 @@ export function LessonView({ data }: LessonViewProps) {
           {lesson.vocabulary.map((item, idx) => (
             <article
               key={`${item.word}-${idx}`}
-              className="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900/60 p-5 transition hover:border-slate-700"
+              className="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900/60 p-4 transition hover:border-slate-700 sm:p-5"
             >
               <div>
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <h3 className="text-xl font-bold text-white">
                         {item.word}
                       </h3>
@@ -222,9 +242,21 @@ export function LessonView({ data }: LessonViewProps) {
                 </p>
 
                 <div className="mt-3 rounded-xl border border-slate-800/90 bg-slate-950/60 px-3.5 py-2.5">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                    En la canción
-                  </p>
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                      En la canción
+                    </p>
+                    {track.youtubeVideoId && item.clip && (
+                      <button
+                        type="button"
+                        onClick={() => playClip(item.contextLine, item.clip)}
+                        className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300 transition hover:bg-emerald-500/20"
+                      >
+                        <Play className="h-3 w-3 fill-current" />
+                        {formatTime(item.clip.startSec)}
+                      </button>
+                    )}
+                  </div>
                   <p className="mt-1 text-sm italic text-slate-200">
                     “{item.contextLine}”
                   </p>
@@ -260,11 +292,12 @@ export function LessonView({ data }: LessonViewProps) {
       {activeTab === "expressions" && (
         <div className="grid gap-4 md:grid-cols-2">
           {lesson.expressions.map((expr, idx) => {
-            const badge = CATEGORY_LABELS[expr.category] ?? CATEGORY_LABELS.collocation;
+            const badge =
+              CATEGORY_LABELS[expr.category] ?? CATEGORY_LABELS.collocation;
             return (
               <article
                 key={`${expr.expression}-${idx}`}
-                className="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900/60 p-5 transition hover:border-slate-700"
+                className="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900/60 p-4 transition hover:border-slate-700 sm:p-5"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
@@ -297,9 +330,21 @@ export function LessonView({ data }: LessonViewProps) {
                   </p>
 
                   <div className="mt-3 rounded-xl border border-slate-800 bg-slate-950/60 px-3.5 py-2.5">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                      En la canción
-                    </p>
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                        En la canción
+                      </p>
+                      {track.youtubeVideoId && expr.clip && (
+                        <button
+                          type="button"
+                          onClick={() => playClip(expr.lyricSnippet, expr.clip)}
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300 transition hover:bg-emerald-500/20"
+                        >
+                          <Play className="h-3 w-3 fill-current" />
+                          {formatTime(expr.clip.startSec)}
+                        </button>
+                      )}
+                    </div>
                     <p className="mt-1 text-sm italic text-slate-200">
                       “{expr.lyricSnippet}”
                     </p>
@@ -337,7 +382,7 @@ export function LessonView({ data }: LessonViewProps) {
           {lesson.grammarNotes.map((note, idx) => (
             <article
               key={`${note.title}-${idx}`}
-              className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5"
+              className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4 sm:p-5"
             >
               <h3 className="text-lg font-bold text-white">{note.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-slate-300">
@@ -346,9 +391,21 @@ export function LessonView({ data }: LessonViewProps) {
 
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3.5">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                    Cómo aparece en la letra
-                  </p>
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                      Cómo aparece en la letra
+                    </p>
+                    {track.youtubeVideoId && note.clip && (
+                      <button
+                        type="button"
+                        onClick={() => playClip(note.lyricExample, note.clip)}
+                        className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300 transition hover:bg-emerald-500/20"
+                      >
+                        <Play className="h-3 w-3 fill-current" />
+                        {formatTime(note.clip.startSec)}
+                      </button>
+                    )}
+                  </div>
                   <p className="mt-1 text-sm font-medium italic text-emerald-200">
                     “{note.lyricExample}”
                   </p>
@@ -367,7 +424,9 @@ export function LessonView({ data }: LessonViewProps) {
               </div>
 
               <div className="mt-3 rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-100">
-                <span className="font-semibold text-emerald-300">Tip práctico: </span>
+                <span className="font-semibold text-emerald-300">
+                  Tip práctico:{" "}
+                </span>
                 {note.tipEs}
               </div>
             </article>
@@ -376,6 +435,15 @@ export function LessonView({ data }: LessonViewProps) {
       )}
 
       {activeTab === "quiz" && <QuizPanel questions={lesson.quiz} />}
+
+      {track.youtubeVideoId && activeClip && (
+        <SongClipPlayer
+          key={`${activeClip.snippet}-${activeClip.clip.startSec}`}
+          videoId={track.youtubeVideoId}
+          active={activeClip}
+          onClose={() => setActiveClip(null)}
+        />
+      )}
     </section>
   );
 }

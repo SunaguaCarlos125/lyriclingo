@@ -1,11 +1,17 @@
 export type EnglishLevel = "A1" | "A2" | "B1" | "B2" | "C1";
 
+export interface AudioClip {
+  startSec: number;
+  endSec: number;
+}
+
 export interface TrackInfo {
   title: string;
   artist: string;
   thumbnailUrl?: string;
   spotifyUrl?: string;
   trackId?: string;
+  youtubeVideoId?: string;
 }
 
 export interface VocabularyItem {
@@ -16,6 +22,7 @@ export interface VocabularyItem {
   contextLine: string;
   originalExampleEn: string;
   originalExampleEs: string;
+  clip?: AudioClip;
 }
 
 export interface ExpressionItem {
@@ -26,6 +33,7 @@ export interface ExpressionItem {
   lyricSnippet: string;
   realLifeExampleEn: string;
   realLifeExampleEs: string;
+  clip?: AudioClip;
 }
 
 export interface GrammarNote {
@@ -34,6 +42,7 @@ export interface GrammarNote {
   lyricExample: string;
   formalEquivalent?: string;
   tipEs: string;
+  clip?: AudioClip;
 }
 
 export interface QuizQuestion {
