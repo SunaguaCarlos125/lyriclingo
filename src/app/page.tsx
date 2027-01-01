@@ -77,8 +77,8 @@ export default function HomePage() {
       <div className="mx-auto max-w-5xl px-3.5 py-8 sm:px-6 sm:py-12 lg:px-8">
         {/* Minimal Header */}
         <header className="mb-7 flex items-center justify-center gap-3 sm:mb-9">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-800 bg-slate-900/80 shadow-lg sm:h-12 sm:w-12">
-            <MinuetLogo className="h-8 w-8 sm:h-9 sm:w-9" />
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-emerald-500/35 bg-emerald-500/10 shadow-[0_0_24px_rgba(16,185,129,0.22)] sm:h-13 sm:w-13">
+            <MinuetLogo className="h-9 w-9 sm:h-10 sm:w-10" />
           </div>
           <h1 className="text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
             Minuet<span className="text-emerald-400">.</span>
