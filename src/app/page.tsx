@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AlertCircle, Loader2, Music, Sparkles } from "lucide-react";
 import type { EnglishLevel, LessonApiResponse } from "@/lib/types";
 import { LessonView } from "@/components/LessonView";
+import { MinuetLogo } from "@/components/MinuetLogo";
 
 const LEVELS: { value: EnglishLevel; label: string; desc: string }[] = [
   { value: "A1", label: "A1", desc: "Principiante" },
@@ -75,7 +76,10 @@ export default function HomePage() {
 
       <div className="mx-auto max-w-5xl px-3.5 py-8 sm:px-6 sm:py-12 lg:px-8">
         {/* Minimal Header */}
-        <header className="mb-7 text-center sm:mb-9">
+        <header className="mb-7 flex items-center justify-center gap-3 sm:mb-9">
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-800 bg-slate-900/80 shadow-lg sm:h-12 sm:w-12">
+            <MinuetLogo className="h-8 w-8 sm:h-9 sm:w-9" />
+          </div>
           <h1 className="text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
             Minuet<span className="text-emerald-400">.</span>
           </h1>
