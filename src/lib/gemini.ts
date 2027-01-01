@@ -16,6 +16,7 @@ const lessonSchemaZod = z.object({
       pronunciation: z.string(),
       meaningEs: z.string(),
       contextLine: z.string(),
+      contextLineEs: z.string().optional(),
       originalExampleEn: z.string(),
       originalExampleEs: z.string(),
     })
@@ -27,6 +28,7 @@ const lessonSchemaZod = z.object({
       literalVsReal: z.string(),
       meaningEs: z.string(),
       lyricSnippet: z.string(),
+      lyricSnippetEs: z.string().optional(),
       realLifeExampleEn: z.string(),
       realLifeExampleEs: z.string(),
     })
@@ -36,6 +38,7 @@ const lessonSchemaZod = z.object({
       title: z.string(),
       explanationEs: z.string(),
       lyricExample: z.string(),
+      lyricExampleEs: z.string().optional(),
       formalEquivalent: z.string().optional(),
       tipEs: z.string(),
     })
@@ -101,6 +104,10 @@ const lessonJsonSchema = {
             type: "string",
             description: "Una sola línea corta de la letra donde aparece la palabra.",
           },
+          contextLineEs: {
+            type: "string",
+            description: "Traducción natural al español de esa línea de la canción.",
+          },
           originalExampleEn: {
             type: "string",
             description: "Un ejemplo nuevo y cotidiano en inglés usando esa palabra.",
@@ -116,6 +123,7 @@ const lessonJsonSchema = {
           "pronunciation",
           "meaningEs",
           "contextLine",
+          "contextLineEs",
           "originalExampleEn",
           "originalExampleEs",
         ],
@@ -141,6 +149,10 @@ const lessonJsonSchema = {
             type: "string",
             description: "Fragmento corto (máximo 1 línea) de la canción donde aparece.",
           },
+          lyricSnippetEs: {
+            type: "string",
+            description: "Traducción natural al español de ese fragmento de la canción.",
+          },
           realLifeExampleEn: {
             type: "string",
             description: "Ejemplo de uso en conversación real en inglés.",
@@ -156,6 +168,7 @@ const lessonJsonSchema = {
           "literalVsReal",
           "meaningEs",
           "lyricSnippet",
+          "lyricSnippetEs",
           "realLifeExampleEn",
           "realLifeExampleEs",
         ],
@@ -176,6 +189,10 @@ const lessonJsonSchema = {
             type: "string",
             description: "Línea corta de la letra que ilustra el punto.",
           },
+          lyricExampleEs: {
+            type: "string",
+            description: "Traducción natural al español de esa línea de la letra.",
+          },
           formalEquivalent: {
             type: "string",
             description: "Equivalente estándar/formal si la letra usa slang o contracciones (opcional).",
@@ -185,7 +202,7 @@ const lessonJsonSchema = {
             description: "Consejo práctico en español para usarlo sin errores.",
           },
         },
-        required: ["title", "explanationEs", "lyricExample", "tipEs"],
+        required: ["title", "explanationEs", "lyricExample", "lyricExampleEs", "tipEs"],
       },
     },
     quiz: {

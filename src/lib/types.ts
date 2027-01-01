@@ -20,6 +20,7 @@ export interface VocabularyItem {
   pronunciation: string;
   meaningEs: string;
   contextLine: string;
+  contextLineEs?: string;
   originalExampleEn: string;
   originalExampleEs: string;
   clip?: AudioClip;
@@ -31,6 +32,7 @@ export interface ExpressionItem {
   literalVsReal: string;
   meaningEs: string;
   lyricSnippet: string;
+  lyricSnippetEs?: string;
   realLifeExampleEn: string;
   realLifeExampleEs: string;
   clip?: AudioClip;
@@ -40,6 +42,7 @@ export interface GrammarNote {
   title: string;
   explanationEs: string;
   lyricExample: string;
+  lyricExampleEs?: string;
   formalEquivalent?: string;
   tipEs: string;
   clip?: AudioClip;

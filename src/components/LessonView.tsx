@@ -99,7 +99,7 @@ export function LessonView({ data }: LessonViewProps) {
   ];
 
   return (
-    <section className={`space-y-6 ${activeClip ? "pb-52 sm:pb-12" : ""}`}>
+    <section className={`space-y-6 ${activeClip ? "pb-72 sm:pb-64" : ""}`}>
       {/* Track & Summary Header */}
       <div className="overflow-hidden rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-900/95 to-emerald-950/30 p-4 shadow-xl sm:rounded-3xl sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-5">
@@ -260,6 +260,11 @@ export function LessonView({ data }: LessonViewProps) {
                   <p className="mt-1 text-sm italic text-slate-200">
                     “{item.contextLine}”
                   </p>
+                  {item.contextLineEs && (
+                    <p className="mt-1 text-xs text-slate-400">
+                      {item.contextLineEs}
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -348,6 +353,11 @@ export function LessonView({ data }: LessonViewProps) {
                     <p className="mt-1 text-sm italic text-slate-200">
                       “{expr.lyricSnippet}”
                     </p>
+                    {expr.lyricSnippetEs && (
+                      <p className="mt-1 text-xs text-slate-400">
+                        {expr.lyricSnippetEs}
+                      </p>
+                    )}
                   </div>
                 </div>
 
@@ -409,6 +419,11 @@ export function LessonView({ data }: LessonViewProps) {
                   <p className="mt-1 text-sm font-medium italic text-emerald-200">
                     “{note.lyricExample}”
                   </p>
+                  {note.lyricExampleEs && (
+                    <p className="mt-1 text-xs text-slate-400">
+                      {note.lyricExampleEs}
+                    </p>
+                  )}
                 </div>
 
                 {note.formalEquivalent && (

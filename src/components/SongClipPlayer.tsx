@@ -64,7 +64,7 @@ export function SongClipPlayer({
           title="Fragmento de la canción"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
           allowFullScreen
-          className="h-[110px] w-full sm:h-[120px]"
+          className="h-[92px] w-full sm:h-[104px]"
         />
       </div>
 
